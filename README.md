@@ -79,7 +79,26 @@ navigation YAML.
 
 ### mink-download-reddit-posts
 
-Imports Reddit post bookmarks from a selected Raindrop collection into category folders as MinkNote Markdown notes. Re-running refreshes existing notes while preserving their UUIDs. Raindrop tags are used for folder selection and are not written into notes.
+Imports Reddit post bookmarks from a chosen Raindrop collection as MinkNote
+Markdown notes. Supply the Raindrop account, source and processed collections,
+and destination folder. Raindrop tags select category folders; untagged posts go
+in `Uncategorised`. Tags are not added to the notes. A bookmark's Raindrop note
+is copied to the Markdown `description` field when available.
+
+- Imports only new posts on repeat runs, using a manifest to avoid duplicates.
+  An explicit refresh preserves existing UUIDs and folder locations.
+- Preserves post text and images, including gallery images in order. Reddit-hosted
+  videos use MinkNote shortcodes and are not downloaded.
+- Tries Reddit RSS first. If a post cannot be retrieved, the agent uses the
+  shared-browser fallback when available. Browser captures are checkpointed
+  immediately and processed in batches of up to 10; incomplete posts remain
+  available for retry.
+- Writes primary and fallback progress to a temporary log whose path is shown at
+  the start. Successfully saved notes and their required images are verified
+  before their bookmarks are moved to the selected processed collection.
+- Allows 30 seconds per browser page, then retries once after 5 seconds. Posts
+  that still time out remain pending while the rest are processed. Persistent
+  rate limits and access blocks stop automated requests.
 
 ## Repository Layout
 
