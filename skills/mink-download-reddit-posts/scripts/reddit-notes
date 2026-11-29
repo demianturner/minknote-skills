@@ -105,6 +105,28 @@ def parse_frontmatter(data):
     return value
 
 
+def sanitize_description(value):
+    """Convert a Raindrop note to a safe, single-line YAML value."""
+    if not isinstance(value, str):
+        return ''
+    cleaned = ''.join(ch for ch in value if ch not in ('"', '\\', '\uFFFE', '\uFFFF')
+                      and unicodedata.category(ch) not in ('Cc', 'Zl', 'Zp'))
+    return re.sub(r'^[\s\u200b]+|[\s\u200b]+$', '', cleaned)
+
+
+def description_frontmatter(frontmatter, bookmark, original=None):
+    """Render front matter while preserving an existing description on refresh."""
+    description = sanitize_description(bookmark.get('note'))
+    prefix = '---\n' + yaml.safe_dump(frontmatter, allow_unicode=True, sort_keys=False)
+    if description or original is None:
+        prefix += 'description: "' + description + '"\n'
+    else:
+        old = parse_frontmatter(original)
+        if 'description' in old:
+            prefix += yaml.safe_dump({'description': old['description']}, allow_unicode=True, sort_keys=False)
+    return prefix + '---\n'
+
+
 def atomic(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, name = tempfile.mkstemp(prefix='.reddit-import-', dir=path.parent)
@@ -459,7 +481,7 @@ def import_new_videos(args, payload, root):
                 target = folder / note_filename(title, pid)
                 note_id = stable_uuid(pid)
                 frontmatter = {'uuid': note_id, 'title': title, 'redditPostId': pid, **creation_metadata(), 'starred': False, 'isPinned': False}
-                fm = '---\n' + yaml.safe_dump(frontmatter, allow_unicode=True, sort_keys=False) + '---\n'
+                fm = description_frontmatter(frontmatter, b)
                 source = 'https://www.reddit.com/comments/' + pid + '/'
                 note = fm + '\n# ' + title + '\n\n' + (stats + '\n\n' if stats else '') + (body + '\n\n' if body else '') + '[' + source + '](' + source + ')\n'
                 create_exclusive(target, note.encode())
@@ -610,7 +632,7 @@ def main():
                 frontmatter = {'uuid': note_id, 'title': title, 'redditPostId': pid, **metadata}
                 frontmatter.setdefault('starred', False)
                 frontmatter.setdefault('isPinned', False)
-                fm = '---\n' + yaml.safe_dump(frontmatter, allow_unicode=True, sort_keys=False) + '---\n'
+                fm = description_frontmatter(frontmatter, b, original)
                 note = fm + '\n# ' + title + '\n\n' + (stats + '\n\n' if stats else '') + (body + '\n\n' if body else '') + '[' + source + '](' + source + ')\n'
                 progress(f'Writing full note for {pid}: {target}')
                 if original is None:
