@@ -114,6 +114,16 @@ function copyDirectory(source, destination, force) {
   });
 }
 
+function installSkill(skill, destRoot, force) {
+  const destination = path.join(destRoot, skill);
+  try {
+    copyDirectory(path.join(skillsRoot, skill), destination, force);
+  } catch (error) {
+    fail(`Could not install ${skill} -> ${destination}\n${error.message}`);
+  }
+  console.log(`Installed ${skill} -> ${destination}`);
+}
+
 function install(target, options) {
   if (!target) {
     fail(`Missing skill name.\n\n${usage}`);
@@ -128,8 +138,7 @@ function install(target, options) {
 
   for (const destRoot of destinationsFor(options)) {
     for (const skill of selected) {
-      copyDirectory(path.join(skillsRoot, skill), path.join(destRoot, skill), options.force);
-      console.log(`Installed ${skill} -> ${path.join(destRoot, skill)}`);
+      installSkill(skill, destRoot, options.force);
     }
   }
 }
