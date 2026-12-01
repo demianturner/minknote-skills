@@ -4,16 +4,37 @@ Installable agent skills for MinkNote workflows.
 
 ## Install
 
+The installer copies skills into an agent's skills folder. Choose the agent with
+`--agent`:
+
+| Agent | Installs to |
+| --- | --- |
+| `codex` (default) | `~/.codex/skills` |
+| `claude` | `~/.claude/skills` |
+| `cursor` | `.cursor/skills` in the current directory |
+
 Install a specific skill into Codex:
 
 ```bash
 npx github:demianturner/minknote-skills install <skill> --agent codex
 ```
 
+Install it into Claude Code:
+
+```bash
+npx github:demianturner/minknote-skills install <skill> --agent claude
+```
+
+Install it for several agents at once by separating them with commas:
+
+```bash
+npx github:demianturner/minknote-skills install <skill> --agent codex,claude
+```
+
 Replace an existing installed copy:
 
 ```bash
-npx github:demianturner/minknote-skills install <skill> --agent codex --force
+npx github:demianturner/minknote-skills install <skill> --agent codex,claude --force
 ```
 
 List available skills:
@@ -25,13 +46,13 @@ npx github:demianturner/minknote-skills list
 Install every skill:
 
 ```bash
-npx github:demianturner/minknote-skills install all --agent codex
+npx github:demianturner/minknote-skills install all --agent codex,claude
 ```
 
-For example, install the blog post publisher:
+For example, install the blog post publisher for Claude Code:
 
 ```bash
-npx github:demianturner/minknote-skills install mink-publish-blog-post --agent codex
+npx github:demianturner/minknote-skills install mink-publish-blog-post --agent claude
 ```
 
 ## Skills

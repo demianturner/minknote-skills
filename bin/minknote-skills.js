@@ -12,11 +12,19 @@ const skillsRoot = path.join(repoRoot, "skills");
 
 const usage = `Usage:
   minknote-skills list
-  minknote-skills install <skill|all> [--agent codex|cursor] [--dest <path>] [--force]
+  minknote-skills install <skill|all> [--agent codex|claude|cursor[,...]] [--dest <path>] [--force]
+
+Agents:
+  codex   ~/.codex/skills (default)
+  claude  ~/.claude/skills
+  cursor  .cursor/skills in the current directory
+
+Pass several agents separated by commas to install for each of them.
 
 Examples:
   npx github:demianturner/minknote-skills list
   npx github:demianturner/minknote-skills install mink-publish-blog-post --agent codex
+  npx github:demianturner/minknote-skills install all --agent codex,claude
   npx github:demianturner/minknote-skills install all --dest .cursor/skills --force
 `;
 
@@ -61,20 +69,34 @@ function availableSkills() {
     .sort();
 }
 
-function destinationFor(options) {
+const agentDestinations = {
+  codex: () => path.join(os.homedir(), ".codex", "skills"),
+  claude: () => path.join(os.homedir(), ".claude", "skills"),
+  cursor: () => path.resolve(".cursor", "skills"),
+};
+
+function destinationsFor(options) {
   if (options.dest) {
-    return path.resolve(options.dest);
+    return [path.resolve(options.dest)];
   }
 
-  if (options.agent === "codex") {
-    return path.join(os.homedir(), ".codex", "skills");
+  const agents = String(options.agent ?? "")
+    .split(",")
+    .map((agent) => agent.trim())
+    .filter(Boolean);
+  if (agents.length === 0) {
+    fail(`Missing agent name.\n\n${usage}`);
   }
 
-  if (options.agent === "cursor") {
-    return path.resolve(".cursor", "skills");
+  const unsupported = agents.filter((agent) => !Object.hasOwn(agentDestinations, agent));
+  if (unsupported.length > 0) {
+    fail(
+      `Unsupported agent: ${unsupported.join(", ")}\n` +
+        `Supported agents: ${Object.keys(agentDestinations).join(", ")}`,
+    );
   }
 
-  fail(`Unsupported agent: ${options.agent}`);
+  return [...new Set(agents)].map((agent) => agentDestinations[agent]());
 }
 
 function copyDirectory(source, destination, force) {
@@ -104,10 +126,11 @@ function install(target, options) {
     fail(`Unknown skill: ${unknown.join(", ")}\nAvailable skills: ${skills.join(", ")}`);
   }
 
-  const destRoot = destinationFor(options);
-  for (const skill of selected) {
-    copyDirectory(path.join(skillsRoot, skill), path.join(destRoot, skill), options.force);
-    console.log(`Installed ${skill} -> ${path.join(destRoot, skill)}`);
+  for (const destRoot of destinationsFor(options)) {
+    for (const skill of selected) {
+      copyDirectory(path.join(skillsRoot, skill), path.join(destRoot, skill), options.force);
+      console.log(`Installed ${skill} -> ${path.join(destRoot, skill)}`);
+    }
   }
 }
 
