@@ -73,6 +73,7 @@ Jekyll site itself.
 | Skill | Source input | Output |
 | --- | --- | --- |
 | `mink-download-reddit-posts` | Reddit post bookmarks in a Raindrop collection | Markdown notes and images in category folders for MinkNote |
+| `mink-publish-features` | MinkNote's website feature files | The MinkNote website's home grid, features list and feature pages |
 
 ### mink-publish-blog-post
 
@@ -121,6 +122,21 @@ is copied to the Markdown `description` field when available.
   that still time out remain pending while the rest are processed. Persistent
   rate limits and access blocks stop automated requests.
 
+### mink-publish-features
+
+Publishes the MinkNote website's feature write-ups (one MinkNote note per
+feature, with Short, Medium and Long sections, website front matter keys, an
+SVG icon and screenshots) to the static MinkNote website. Each feature becomes a
+home page grid card (if it has `home_order`), a `features.html` card (wide when
+it has a medium image) and its own page. Pages are edited in place: only the
+feature-specific parts are replaced, so the site's head, nav and footer stay as
+they are. Page images are published as WebP (`cwebp`) and social previews as
+1,200 px JPEGs (`sips`). Writes only changed files, supports `--dry-run`, and
+`--prune` deletes old feature images and pages nothing refers to.
+
+Specific to the MinkNote website's markup; the feature file conventions are
+documented in the MinkNote repository.
+
 ## Repository Layout
 
 Each folder under `skills/` is one installable skill, copied as a unit to the
@@ -141,6 +157,11 @@ skills/
     SKILL.md
     scripts/
       import_docs.py
+  mink-publish-features/        # website feature notes -> MinkNote website
+    SKILL.md
+    scripts/
+      publish_features.py
+      tests/
 bin/
   minknote-skills.js            # installer
 ```
@@ -167,6 +188,12 @@ python3 skills/mink-publish-documentation/scripts/import_docs.py import \
   --source "/path/to/MinkNote journal" \
   --site-root "/path/to/jekyll-site" \
   --ignore changelog.md roadmap.md
+```
+
+Test the features publisher:
+
+```bash
+python3 -m unittest discover -s skills/mink-publish-features/scripts/tests
 ```
 
 Run the installer locally:
