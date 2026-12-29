@@ -2,6 +2,11 @@
 
 Installable agent skills for MinkNote workflows.
 
+- **[mink-publish-blog-post](#mink-publish-blog-post)**: publish a MinkNote article as a Jekyll blog post.
+- **[mink-publish-documentation](#mink-publish-documentation)**: publish a MinkNote journal folder as a Jekyll docs section.
+- **[mink-download-reddit-posts](#mink-download-reddit-posts)**: import Reddit bookmarks from Raindrop as MinkNote notes.
+- **[mink-publish-features](#mink-publish-features)**: publish MinkNote's feature write-ups to the MinkNote website.
+
 ## Install
 
 The installer copies skills into an agent's skills folder. Choose the agent with
@@ -57,23 +62,10 @@ npx github:demianturner/minknote-skills install mink-publish-blog-post --agent c
 
 ## Skills
 
-Two skills publish MinkNote content to a Jekyll site. They share the same
-assumptions but do different jobs:
-
-| Skill | What it publishes | Source input | Output |
-| --- | --- | --- | --- |
-| `mink-publish-blog-post` | One blog post | A single MinkNote article plus its `i/` images | A dated post in the blog section |
-| `mink-publish-documentation` | A whole docs section | A MinkNote journal folder | A set of pages plus sidebar navigation |
-
-**Shared assumptions.** Both skills are Jekyll-only and expect an existing site:
-a Jekyll install, a layout for the target section, and the site's CSS. They
-transform Markdown, copy images, and write front matter; they do not create the
-Jekyll site itself.
-
-| Skill | Source input | Output |
-| --- | --- | --- |
-| `mink-download-reddit-posts` | Reddit post bookmarks in a Raindrop collection | Markdown notes and images in category folders for MinkNote |
-| `mink-publish-features` | MinkNote's website feature files | The MinkNote website's home grid, features list and feature pages |
+`mink-publish-blog-post` and `mink-publish-documentation` are Jekyll-only and
+expect an existing site: a Jekyll install, a layout for the target section, and
+the site's CSS. They transform Markdown, copy images, and write front matter;
+they do not create the Jekyll site itself.
 
 ### mink-publish-blog-post
 
